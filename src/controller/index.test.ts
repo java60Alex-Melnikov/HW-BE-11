@@ -118,7 +118,7 @@ test("create employee with short name returns 400", async () => {
         ...validEmployee,
         fullName: "Iv" 
     };
-    
+
     const response = await supertest(app)
         .post("/employees")
         .set("Authorization", "Bearer " + ADMIN_TOKEN)
@@ -165,6 +165,42 @@ test("create employee with invalid date returns 400", async () => {
         .post("/employees")
         .set("Authorization", "Bearer " + ADMIN_TOKEN)
         .send(invalidEmployee);
+    
+    assert.equal(response.statusCode, 400);
+});
+
+test("update employee without auth returns 401", async () => {
+    const response = await supertest(app)
+        .patch("/employees/test-id")
+        .send({ salary: 30000 });
+    
+    assert.equal(response.statusCode, 401);
+});
+
+test("update employee with user role returns 403", async () => {
+    const response = await supertest(app)
+        .patch("/employees/test-id")
+        .set("Authorization", "Bearer " + USER_TOKEN)
+        .send({ salary: 30000 });
+    
+    assert.equal(response.statusCode, 403);
+});
+
+test("update employee with admin role returns 200", async () => {
+    const response = await supertest(app)
+        .patch("/employees/any-id")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send({ salary: 30000 });
+    
+    assert.equal(response.statusCode, 200);
+    assert.ok(typeof response.body === 'object');
+});
+
+test("update employee with invalid salary returns 400", async () => {
+    const response = await supertest(app)
+        .patch("/employees/any-id")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send({ salary: 100000 }); 
     
     assert.equal(response.statusCode, 400);
 });
