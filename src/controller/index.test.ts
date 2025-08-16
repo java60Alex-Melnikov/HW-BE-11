@@ -21,7 +21,7 @@ const invalidLogin = {
 };
 
 const validEmployee = {
-    fullName: "John Smith Test",
+    fullName: "Ivan Ivanov",
     department: "QA",
     birthDate: "1990-01-15", 
     salary: 25000,
@@ -84,4 +84,87 @@ test("login with missing password returns 500", async () => {
         .send({ email: "user@tel-ran.com" });
     
     assert.equal(response.statusCode, 500);
+});
+
+test("create employee without auth returns 401", async () => {
+    const response = await supertest(app)
+        .post("/employees")
+        .send(validEmployee);
+    
+    assert.equal(response.statusCode, 401);
+});
+
+test("create employee with user role returns 403", async () => {
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + USER_TOKEN)
+        .send(validEmployee);
+    
+    assert.equal(response.statusCode, 403);
+});
+
+test("create employee with admin role returns 200", async () => {
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send(validEmployee);
+    
+    assert.equal(response.statusCode, 200);
+    assert.ok(typeof response.body === 'object');
+});
+
+test("create employee with short name returns 400", async () => {
+    const invalidEmployee = {
+        ...validEmployee,
+        fullName: "Iv" 
+    };
+    
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send(invalidEmployee);
+    
+    assert.equal(response.statusCode, 400);
+});
+
+test("create employee with invalid department returns 400", async () => {
+    const invalidEmployee = {
+        ...validEmployee,
+        department: "InvalidDepartment"
+    };
+    
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send(invalidEmployee);
+    
+    assert.equal(response.statusCode, 400);
+});
+
+test("create employee with invalid salary returns 400", async () => {
+    const invalidEmployee = {
+        ...validEmployee,
+        salary: 1000 
+    };
+    
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send(invalidEmployee);
+    
+    assert.equal(response.statusCode, 400);
+});
+
+test("create employee with invalid date returns 400", async () => {
+    const invalidEmployee = {
+        ...validEmployee,
+        birthDate: "invalid-date"
+    };
+    
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send(invalidEmployee);
+    
+    assert.equal(response.statusCode, 400);
 });
