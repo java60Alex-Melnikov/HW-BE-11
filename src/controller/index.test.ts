@@ -204,3 +204,28 @@ test("update employee with invalid salary returns 400", async () => {
     
     assert.equal(response.statusCode, 400);
 });
+
+test("delete employee without auth returns 401", async () => {
+    const response = await supertest(app)
+        .delete("/employees/test-id");
+    
+    assert.equal(response.statusCode, 401);
+});
+
+test("delete employee with user role returns 403", async () => {
+    const response = await supertest(app)
+        .delete("/employees/test-id")
+        .set("Authorization", "Bearer " + USER_TOKEN);
+    
+    assert.equal(response.statusCode, 403);
+});
+
+test("delete employee with admin role returns 200", async () => {
+    const response = await supertest(app)
+        .delete("/employees/any-id")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN);
+    
+    assert.equal(response.statusCode, 200);
+    assert.ok(typeof response.body === 'object');
+});
+
