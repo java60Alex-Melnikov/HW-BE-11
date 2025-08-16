@@ -41,3 +41,47 @@ test("get employees with 200", async () => {
     assert.equal(response.statusCode, 200);
     assert.ok(Array.isArray(response.body));
 });
+
+test("login with valid user credentials returns 200", async () => {
+    const response = await supertest(app)
+        .post("/login")
+        .send(validUserLogin);
+    
+    assert.equal(response.statusCode, 200);
+    assert.ok(response.body.accessToken);
+    assert.equal(response.body.user.email, validUserLogin.email);
+});
+
+test("login with valid admin credentials returns 200", async () => {
+    const response = await supertest(app)
+        .post("/login")
+        .send(validAdminLogin);
+    
+    assert.equal(response.statusCode, 200);
+    assert.ok(response.body.accessToken);
+    assert.equal(response.body.user.email, validAdminLogin.email);
+});
+
+test("login with invalid credentials returns 400", async () => {
+    const response = await supertest(app)
+        .post("/login")
+        .send(invalidLogin);
+    
+    assert.equal(response.statusCode, 400);
+});
+
+test("login with missing email returns 400", async () => {
+    const response = await supertest(app)
+        .post("/login")
+        .send({ password: "password" });
+    
+    assert.equal(response.statusCode, 400);
+});
+
+test("login with missing password returns 500", async () => {
+    const response = await supertest(app)
+        .post("/login")
+        .send({ email: "user@tel-ran.com" });
+    
+    assert.equal(response.statusCode, 500);
+});
