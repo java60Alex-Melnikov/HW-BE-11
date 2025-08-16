@@ -229,3 +229,20 @@ test("delete employee with admin role returns 200", async () => {
     assert.ok(typeof response.body === 'object');
 });
 
+test("get employees with department filter returns 200", async () => {
+    const response = await supertest(app)
+        .get("/employees?department=QA")
+        .set("Authorization", "Bearer " + USER_TOKEN);
+    
+    assert.equal(response.statusCode, 200);
+    assert.ok(Array.isArray(response.body));
+});
+
+test("create employee without required fields returns 400", async () => {
+    const response = await supertest(app)
+        .post("/employees")
+        .set("Authorization", "Bearer " + ADMIN_TOKEN)
+        .send({});
+    
+    assert.equal(response.statusCode, 400);
+});
